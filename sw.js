@@ -1,4 +1,4 @@
-const CACHE = 'khotwa-v1';
+const CACHE = 'khotwa-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'config.js',
   'manifest.webmanifest', 'data-seed.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
@@ -13,16 +13,16 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  // بيانات Supabase: الشبكة أولاً حتى تصل التعديلات فوراً
   if (url.hostname.endsWith('.supabase.co')) {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     return;
   }
+  // الشبكة أولاً لملفات التطبيق حتى تصل التحديثات فوراً، والكاش احتياط دون اتصال
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+    fetch(e.request).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match('index.html')))
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('index.html')))
   );
 });
