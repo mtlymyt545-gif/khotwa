@@ -1,7 +1,6 @@
-// إعدادات الربط مع Supabase — املأها بعد إنشاء المشروع (انظر README.md)
-// اتركها فارغة ليعمل التطبيق ببيانات الدليل المدمجة + حفظ محلي للتجربة فقط.
+// ربط Supabase — مفتاح publishable عام آمن للنشر مع تفعيل RLS
 window.KHOTWA_CONFIG = {
-  supabaseUrl: '',        // مثال: https://xxxx.supabase.co
-  supabaseAnonKey: '',    // مفتاح anon العام (آمن للنشر مع تفعيل RLS)
+  supabaseUrl: 'https://csuprjyftjzfddimcmoo.supabase.co',
+  supabaseAnonKey: 'sb_publishable_uz1tkdtUApgO256nwcYZYw_-kBSHBdj',
   storageBucket: 'khotwa-images'
 };
