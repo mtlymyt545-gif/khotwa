@@ -58,30 +58,21 @@ async function supaFetch(path, opts = {}) {
 }
 
 async function loadDB() {
+  // بيانات الدليل المنشورة (data-seed.json) هي المعتمدة للجامعات والأقسام والكورسات والأسعار،
+  // حتى لا تطغى نسخة قديمة في قاعدة البيانات على التحديثات المنشورة.
+  const seed = await (await fetch('data-seed.json')).json();
+  DB = seedToDB(seed);
   if (SUPA) {
     try {
-      const [gov, uni, dep, cou, ann, set] = await Promise.all([
-        supaFetch('/rest/v1/governorates?select=*&order=sort'),
-        supaFetch('/rest/v1/universities?select=*&order=sort'),
-        supaFetch('/rest/v1/departments?select=*&order=sort'),
-        supaFetch('/rest/v1/courses?select=*&order=sort'),
+      const [ann, set] = await Promise.all([
         supaFetch('/rest/v1/announcements?select=*&order=created_at.desc'),
         supaFetch('/rest/v1/settings?select=*&limit=1')
       ]);
-      if (dep.length) {
-        DB = { governorates: gov, universities: uni, departments: dep,
-               courses: cou, announcements: ann,
-               settings: set[0] || seedToDB({governorates:[],universities:[],departments:[]}).settings };
-        return;
-      }
-    } catch (e) { console.warn('Supabase load failed, using seed', e); }
+      if (ann.length) DB.announcements = ann;
+      if (set[0]) DB.settings = { ...DB.settings, ...set[0] };
+    } catch (e) { console.warn('Supabase announcements/settings load failed', e); }
   }
-  const local = localStorage.getItem('khotwa-data-v2');
-  if (local) { try { DB = JSON.parse(local); return; } catch (_) {} }
-  const seed = await (await fetch('data-seed.json')).json();
-  DB = seedToDB(seed);
 }
-
 async function saveDB() {
   DB.settings.updated_at = new Date().toISOString();
   if (SUPA && supaToken) {
@@ -94,7 +85,7 @@ async function saveDB() {
       headers: { Prefer: 'resolution=merge-duplicates' },
       body: JSON.stringify([{ id: 1, ...DB.settings }]) });
   } else {
-    localStorage.setItem('khotwa-data-v2', JSON.stringify(DB));
+    localStorage.setItem('khotwa-data-v3', JSON.stringify(DB));
   }
   applySettings();
 }
