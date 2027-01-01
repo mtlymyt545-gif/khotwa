@@ -135,3 +135,34 @@ img.cover.contain{object-fit:contain;background:#123a52}
 .reg-choose summary{cursor:pointer;font-weight:900;color:var(--teal)}
 .reg-choose li a{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:7px 0;color:var(--navy);font-weight:800;text-decoration:none;background:#f4fbfb}
 .reg-choose li a:hover{border-color:var(--teal)}
+
+/* ===== تصميم هادئ ومريح ===== */
+:root{--navy:#22385c;--navy2:#2c4a73;--gold:#c9a959;--teal:#2e7d74;--bg:#f7f8fa;--ink:#26334a;--mut:#7a8698;--line:#e7ebf0;--shadow:0 6px 20px rgba(34,56,92,.06)}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:15.5px;line-height:1.85;font-weight:400}
+h1,h2,h3,b,strong{font-weight:700}
+.brand b,.hero h1,h2.sec,.card h3,.panel h2,.price,.btn,#installBtn{font-weight:700}
+.hero{background:linear-gradient(135deg,#22385c,#2e4a6e);border-radius:20px}
+.hero h1{font-size:clamp(25px,4.4vw,40px);line-height:1.55}
+h2.sec{font-size:clamp(19px,2.6vw,23px);margin:34px 0 16px}
+h2.sec i{color:var(--teal)}
+.card{border-radius:14px;padding:20px;box-shadow:none}
+.card:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
+.card h3{font-size:16.5px;line-height:1.65;margin-bottom:4px}
+.card p{font-size:13.5px;line-height:1.85}
+.grid{gap:16px}
+.cover-art{height:110px;border-radius:12px;background:linear-gradient(135deg,#eef2f7,#e3ebf2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.cover-art span{font-size:34px;opacity:.85}
+.cover-art.hero-cover{height:150px}
+.price{font-size:19px;margin-top:10px}
+.price small{font-size:12.5px;font-weight:500}
+.badge{font-weight:600;background:#f0f3f7}
+.btn{background:var(--navy);color:#fff;font-weight:600;border-radius:11px;width:100%}
+.btn:hover{filter:brightness(1.08);transform:none}
+.btn.small{min-height:44px;font-size:14px}
+#installBtn{background:#fff;color:var(--navy);font-weight:600}
+.stat{box-shadow:none;border-radius:14px}
+.stat b{font-size:24px}
+.panel{box-shadow:none}
+.acc summary{font-weight:600}
+.missing{background:#f4f6f9;font-weight:500}
+#tgFloat{width:46px;height:46px;font-size:21px;box-shadow:0 6px 16px rgba(34,158,217,.25)}

@@ -4,9 +4,9 @@ const SUPA = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MISSING = '<div class="missing">لم تُحدّد المعلومات بعد</div>';
+const MISSING = '<div class="missing">تُضاف هذه المعلومات لاحقًا عند توفرها.</div>';
 const fmtPrice = n => n == null ? 'لم يُحدّد السعر بعد'
-  : Number(n).toLocaleString('ar-IQ') + ' <small>دينار عراقي</small>';
+  : Number(n).toLocaleString('en-US') + ' <small>دينار عراقي</small>';
 const norm = s => String(s || '').toLowerCase()
   .replace(/[ً-ٰٟ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه')
   .replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
@@ -115,7 +115,7 @@ const SPEC_ICON = { 'الأحياء المجهرية': '🦠', 'التحليلا
   'علوم الحياة': '🌿', 'الهندسة الوراثية والتقنيات الأحيائية': '🧬', 'تخصصات أخرى': '🎓' };
 function coverHTML(imageUrl, title, icon, cls = '') {
   if (imageUrl) return `<img class="cover ${cls}" src="${esc(imageUrl)}" alt="${esc(title)}" loading="lazy">`;
-  return `<div class="cover-art ${cls}" aria-hidden="true"><span>${icon || '🏛️'}</span><b>${esc(title)}</b></div>`;
+  return `<div class="cover-art ${cls}" aria-hidden="true"><span>${icon || '🏛️'}</span></div>`;
 }
 function uniCard(u) {
   const deps = vis(DB.departments).filter(d => d.university === u.name);
@@ -185,7 +185,7 @@ function registerMessage(c, target = {}) {
   const college = target.college || c.college || '';
   const department = target.department || c.department || '';
   const price = c.price_iqd == null ? 'لم يُحدّد بعد'
-    : Number(c.price_iqd).toLocaleString('ar-IQ') + ' دينار عراقي';
+    : Number(c.price_iqd).toLocaleString('en-US') + ' دينار عراقي';
   return [
     'السلام عليكم، أرغب بالاستفسار والتسجيل في كورس منصة خطوة:',
     university ? `الجامعة: ${university}` : '',
@@ -200,7 +200,7 @@ function registerMessage(c, target = {}) {
 const registerLink = (c, target) =>
   `https://t.me/${TG_USER}?text=${encodeURIComponent(registerMessage(c, target))}`;
 const courseCard = c => `<article class="card">
-  ${coverHTML(c.image_url, c.name, '🎓')}
+  ${c.image_url ? coverHTML(c.image_url, c.name, '🎓') : ''}
   <h3>${esc(c.name)}</h3>
   ${c.covers?.length > 1
     ? `<p>يناسب ${c.covers.length} قسم في جامعات مختلفة</p>`
@@ -347,7 +347,7 @@ function depView(id) {
   </section>
   <h2 class="sec">الكورسات <i>المناسبة لهذا القسم</i></h2>
   <div class="grid">${courses.map(courseCard).join('') ||
-    '<div class="missing">لا يوجد كورس مذكور لهذا القسم بعد — تواصل مع المنصة للاستفسار.</div>'}</div>`;
+    '<div class="missing">لا يوجد كورس لهذا القسم حاليًا. للاستفسار، تواصل مع المنصة عبر تيليگرام.</div>'}</div>`;
 }
 function coursesView() {
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الكورسات' }]) +
