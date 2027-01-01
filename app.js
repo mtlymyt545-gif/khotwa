@@ -288,14 +288,13 @@ function govView(name) {
   `<section class="uni-hero gov-hero">${coverHTML(gov?.image_url, name, '📍', 'hero-cover contain')}
     <div><h2>محافظة ${esc(name)}</h2>
     <p>${unis.length} جامعة / معهد · ${deps.length} قسم وتخصص${attachments ? ` · ${attachments} صورة ومرفق من الجامعات` : ''}</p>
-    <p class="guide-hint">كل تفاصيل المحافظة بهذه الصفحة: اختر الجامعة أو القسم، وبداخل كل قسم الخلفيات ومواد التنافسي والكورسات وصور ومرفقات الجامعة.</p></div>
-  </section>
-  <h2 class="sec">جامعات <i>${esc(name)}</i></h2>
-  <div class="grid">${unis.map(uniCard).join('') || MISSING}</div>` +
+    <p class="guide-hint">كل تفاصيل جامعات وأقسام المحافظة معروضة هنا مباشرة: الخلفيات، مواد التنافسي، المصادر، المقاعد، الكورسات والأسعار، وصور ومرفقات الجامعات.</p>
+    <div class="chips">${unis.map(u => `<a class="chip" href="#uni-${esc(u.id)}">${esc(u.name)}</a>`).join('')}</div></div>
+  </section>` +
   unis.map(u => {
     const udeps = deps.filter(d => d.university === u.name);
-    return udeps.length ? `<h2 class="sec">${esc(u.name)} <i>(${udeps.length} قسم)</i></h2>
-      <div class="grid">${udeps.map(depCard).join('')}</div>` : '';
+    return udeps.length ? `<h2 class="sec" id="uni-${esc(u.id)}">${esc(u.name)} <i>(${udeps.length} قسم)</i></h2>` +
+      udeps.map(depSection).join('') : '';
   }).join('');
 }
 function uniView(name) {
@@ -306,48 +305,47 @@ function uniView(name) {
   `<section class="uni-hero">${coverHTML(u.image_url, name, '🏛️', 'hero-cover')}
     <div><h2>${esc(name)}</h2>
     <p>📍 ${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''} · ${deps.length} قسم / تخصص</p>
-    <div class="tags">${[...new Set(deps.map(specialtyOf))].map(x => `<span class="badge">${SPEC_ICON[x] || ''} ${esc(x)}</span>`).join('')}</div></div>
+    <p class="guide-hint">كل تفاصيل أقسام الجامعة معروضة هنا مباشرة، بدون الحاجة للضغط على كل قسم.</p>
+    <div class="chips">${deps.map(d => `<a class="chip" href="#${esc(d.id)}">${esc(d.department)}</a>`).join('')}</div></div>
   </section>` +
-  collegesOf(name).map(col => `<h2 class="sec">${esc(col)}</h2>
-    <div class="grid">${depsOf(name, col).map(depCard).join('')}</div>`).join('');
+  deps.map(depSection).join('');
 }
 function listOrMissing(arr) {
   return arr?.length ? `<ul class="clean">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : MISSING;
 }
-function depView(id) {
-  const d = DB.departments.find(x => x.id === id);
-  if (!d) return MISSING;
+function depSection(d) {
   const courses = vis(DB.courses).filter(c => c.department_id === d.id);
   const seats = (d.seats_general != null || d.seats_private != null)
     ? `<p>المقاعد العامة: <b>${d.seats_general ?? 'لم تُحدّد'}</b> — المقاعد الخاصة: <b>${d.seats_private ?? 'لم تُحدّد'}</b></p>${d.seats_note ? `<p>${esc(d.seats_note)}</p>` : ''}`
     : MISSING;
-  const acc = (title, body, open = false) =>
-    `<details class="acc" ${open ? 'open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
-  return crumbs([{ label: 'الرئيسية', go: 'home' },
-    { label: d.university, go: 'uni/' + encodeURIComponent(d.university) },
-    { label: d.department }]) +
-  `<section class="panel">
-    ${coverHTML(d.image_url, d.department, SPEC_ICON[specialtyOf(d)], 'hero-cover')}
+  const acc = (title, body) =>
+    `<details class="acc" open><summary>${title}</summary><div>${body}</div></details>`;
+  return `<section class="panel" id="${esc(d.id)}">
     <span class="badge teal">${SPEC_ICON[specialtyOf(d)]} ${esc(specialtyOf(d))}</span>
     <h2>${esc(d.department)}</h2>
     <p>${esc(d.university)} — ${esc(d.college || 'لم تُحدّد الكلية بعد')}</p>
     ${d.degree ? `<span class="badge">نوع الدراسة: ${esc(d.degree)}</span>` : ''}
-    ${d.status && d.status !== 'معتمدة' ? `<span class="badge gold">حالة المعلومات: ${esc(d.status)}</span>` : ''}
-    ${acc('✅ الخلفيات العلمية المقبولة', listOrMissing(d.backgrounds), true)}
-    ${acc('📝 مواد الامتحان التنافسي', listOrMissing(d.subjects), true)}
-    ${acc('📚 المصادر والمراجع', listOrMissing(d.sources))}
-    ${acc('🎟️ المقاعد', seats)}
-    ${(d.attachments || []).length ? acc('📎 صور ومرفقات الجامعة — مواد التنافسي والخلفيات',
+    ${acc('الخلفيات العلمية المقبولة', listOrMissing(d.backgrounds))}
+    ${acc('مواد الامتحان التنافسي', listOrMissing(d.subjects))}
+    ${(d.sources || []).length ? acc('المصادر والمراجع', listOrMissing(d.sources)) : ''}
+    ${(d.seats_general != null || d.seats_private != null) ? acc('المقاعد', seats) : ''}
+    ${(d.attachments || []).length ? acc('صور ومرفقات الجامعة — مواد التنافسي والخلفيات',
       `<div class="gallery">${d.attachments.map(a => `
         <figure><a href="${esc(a.image_url)}" target="_blank" rel="noopener">
           <img src="${esc(a.image_url)}" alt="${esc(a.title || d.department)}" loading="lazy"></a>
-          <figcaption>${esc(a.title || '')}<span>اضغط الصورة لتكبيرها</span></figcaption></figure>`).join('')}</div>`, true) : ''}
-    ${d.notes ? acc('ℹ️ ملاحظات', `<p>${esc(d.notes)}</p>`) : ''}
-    <p style="color:var(--mut);margin-top:16px">آخر تحديث: ${d.updated_at ? new Date(d.updated_at).toLocaleDateString('ar-IQ') : 'بيانات الدليل الحالي'}</p>
-  </section>
-  <h2 class="sec">الكورسات <i>المناسبة لهذا القسم</i></h2>
-  <div class="grid">${courses.map(courseCard).join('') ||
-    '<div class="missing">لا يوجد كورس لهذا القسم حاليًا. للاستفسار، تواصل مع المنصة عبر تيليگرام.</div>'}</div>`;
+          <figcaption>${esc(a.title || '')}<span>اضغط الصورة لتكبيرها</span></figcaption></figure>`).join('')}</div>`) : ''}
+    ${d.notes ? acc('ملاحظات', `<p>${esc(d.notes)}</p>`) : ''}
+    <h4>الكورسات المناسبة لهذا القسم</h4>
+    <div class="grid">${courses.map(courseCard).join('') ||
+      '<div class="missing">لا يوجد كورس لهذا القسم حاليًا. للاستفسار، تواصل مع المنصة عبر تيليگرام.</div>'}</div>
+  </section>`;
+}
+function depView(id) {
+  const d = DB.departments.find(x => x.id === id);
+  if (!d) return MISSING;
+  return crumbs([{ label: 'الرئيسية', go: 'home' },
+    { label: d.university, go: 'uni/' + encodeURIComponent(d.university) },
+    { label: d.department }]) + depSection(d);
 }
 function coursesView() {
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الكورسات' }]) +
