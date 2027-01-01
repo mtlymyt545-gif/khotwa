@@ -21,23 +21,23 @@ function seedToDB(seed) {
     const id = 'dep-' + (d.code || i + 1);
     (d.courses || []).forEach((c, j) => courses.push({
       id: id + '-c' + (j + 1), name: c.name, price_iqd: c.price_iqd,
-      description: c.description || '', instructor: '', image_url: '',
+      description: c.description || '', instructor: c.instructor || '', image_url: c.image_url || '',
       registration_open: true, visible: true, sort: courses.length,
-      department_id: id, department: d.department, university: d.university
+      department_id: id, department: d.department, university: d.university, college: d.college || ''
     }));
     return { id, code: d.code || '', university: d.university, college: d.college || '',
       department: d.department, degree: d.degree || '', backgrounds: d.backgrounds || [],
       subjects: d.subjects || [], sources: d.sources || [],
       seats_general: d.seats_general, seats_private: d.seats_private,
-      seats_note: d.seats_note || '', notes: d.notes || '', status: d.status || '',
+      seats_note: d.seats_note || '', notes: d.notes || '', status: d.status || '', image_url: d.image_url || '', attachments: d.attachments || [],
       visible: true, sort: i, updated_at: '' };
   });
   return {
     governorates: seed.governorates.map((g, i) =>
-      ({ id: 'gov-' + (i + 1), name: g, image_url: '', visible: true, sort: i })),
+      ({ id: 'gov-' + (i + 1), name: g, image_url: (seed.governorate_images || {})[g] || '', visible: true, sort: i })),
     universities: seed.universities.map((u, i) =>
       ({ id: 'uni-' + (i + 1), name: u.name, governorate: u.governorate,
-         city: u.city || '', image_url: '', visible: true, sort: i })),
+         city: u.city || '', image_url: u.image_url || '', visible: true, sort: i })),
     departments, courses,
     announcements: [],
     settings: { hero_title: 'مستقبلك الأكاديمي يبدأ بخطوة',
@@ -76,7 +76,7 @@ async function loadDB() {
       }
     } catch (e) { console.warn('Supabase load failed, using seed', e); }
   }
-  const local = localStorage.getItem('khotwa-data-v1');
+  const local = localStorage.getItem('khotwa-data-v2');
   if (local) { try { DB = JSON.parse(local); return; } catch (_) {} }
   const seed = await (await fetch('data-seed.json')).json();
   DB = seedToDB(seed);
@@ -88,13 +88,13 @@ async function saveDB() {
     for (const table of ['governorates','universities','departments','courses','announcements']) {
       await supaFetch('/rest/v1/' + table, { method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify(DB[table]) });
+        body: JSON.stringify(DB[table].map(({ attachments, ...row }) => row)) });
     }
     await supaFetch('/rest/v1/settings', { method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates' },
       body: JSON.stringify([{ id: 1, ...DB.settings }]) });
   } else {
-    localStorage.setItem('khotwa-data-v1', JSON.stringify(DB));
+    localStorage.setItem('khotwa-data-v2', JSON.stringify(DB));
   }
   applySettings();
 }
@@ -109,6 +109,47 @@ const collegesOf = uni => [...new Set(vis(DB.departments)
 const depsOf = (uni, col) => vis(DB.departments)
   .filter(d => d.university === uni && (d.college || 'لم تُحدّد الكلية بعد') === col);
 
+
+const SPECIALTIES = ['الأحياء المجهرية', 'التحليلات المرضية', 'الكيمياء الحياتية', 'علوم الحياة', 'الهندسة الوراثية والتقنيات الأحيائية'];
+function specialtyOf(d) {
+  const t = norm([d.department, d.college].join(' '));
+  if (/كيمياء/.test(t)) return 'الكيمياء الحياتية';
+  if (/تحليلات|مختبرات/.test(t)) return 'التحليلات المرضية';
+  if (/احياء (ال)?مجهريه|ميكروب/.test(t)) return 'الأحياء المجهرية';
+  if (/هندسه|وراثيه|تقانات|تقنيات احيائيه/.test(t)) return 'الهندسة الوراثية والتقنيات الأحيائية';
+  if (/علوم (ال)?حياه/.test(t)) return 'علوم الحياة';
+  return 'تخصصات أخرى';
+}
+const SPEC_ICON = { 'الأحياء المجهرية': '🦠', 'التحليلات المرضية': '🧪', 'الكيمياء الحياتية': '⚗️',
+  'علوم الحياة': '🌿', 'الهندسة الوراثية والتقنيات الأحيائية': '🧬', 'تخصصات أخرى': '🎓' };
+function coverHTML(imageUrl, title, icon, cls = '') {
+  if (imageUrl) return `<img class="cover ${cls}" src="${esc(imageUrl)}" alt="${esc(title)}" loading="lazy">`;
+  return `<div class="cover-art ${cls}" aria-hidden="true"><span>${icon || '🏛️'}</span><b>${esc(title)}</b></div>`;
+}
+function uniCard(u) {
+  const deps = vis(DB.departments).filter(d => d.university === u.name);
+  const specs = [...new Set(deps.map(specialtyOf))].slice(0, 3);
+  return `<button class="card" data-go="uni/${encodeURIComponent(u.name)}">
+    ${coverHTML(u.image_url, u.name, '🏛️')}
+    <h3>${esc(u.name)}</h3>
+    <p>📍 ${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''}</p>
+    <p>${deps.length} قسم / تخصص</p>
+    <div class="tags">${specs.map(x => `<span class="badge">${SPEC_ICON[x] || ''} ${esc(x)}</span>`).join('')}</div>
+  </button>`;
+}
+function groupedCourses(list) {
+  const map = new Map();
+  for (const c of list) {
+    const key = norm([c.name, c.description, c.price_iqd].join('|'));
+    if (!map.has(key)) map.set(key, { ...c, covers: [] });
+    const g = map.get(key);
+    const label = [c.university, c.department].filter(Boolean).join(' — ');
+    if (label && !g.covers.some(x => x.label === label))
+      g.covers.push({ label, university: c.university, department: c.department, college: c.college || '' });
+  }
+  return [...map.values()];
+}
+
 /* ---------- Views ---------- */
 function homeView() {
   const s = DB.settings;
@@ -120,6 +161,10 @@ function homeView() {
       <input name="q" placeholder="ابحث عن جامعة أو قسم أو تخصص…" aria-label="بحث">
       <button class="btn" type="submit">بحث</button>
     </form>
+    <div class="chips" aria-label="بحث سريع حسب التخصص">
+      ${SPECIALTIES.map(x => `<button type="button" class="chip" data-chip="${esc(x)}">${SPEC_ICON[x]} ${esc(x)}</button>`).join('')}
+    </div>
+    <p class="hero-hint">أو اختر محافظتك بالأسفل، ثم الجامعة، ثم القسم — خطوة بخطوة.</p>
   </section>
   <div class="stats">
     <div class="stat"><b>${vis(DB.governorates).length}</b><span>محافظة</span></div>
@@ -130,29 +175,54 @@ function homeView() {
   <h2 class="sec">تصفح حسب <i>المحافظة</i></h2>
   <div class="grid">${vis(DB.governorates).map(g => `
     <button class="card" data-go="gov/${encodeURIComponent(g.name)}">
-      ${g.image_url ? `<img class="cover" src="${esc(g.image_url)}" alt="">` : ''}
+      ${coverHTML(g.image_url, g.name, '📍', 'contain')}
       <h3>📍 ${esc(g.name)}</h3>
       <p>${vis(DB.universities).filter(u => u.governorate === g.name).length} جامعة / معهد</p>
     </button>`).join('')}</div>
   ${vis(DB.announcements).length ? `<h2 class="sec">آخر <i>التحديثات</i></h2>
   <div class="grid">${vis(DB.announcements).slice(0, 3).map(annCard).join('')}</div>` : ''}
   <h2 class="sec">كورسات <i>مميزة</i></h2>
-  <div class="grid">${vis(DB.courses).slice(0, 6).map(courseCard).join('')}</div>`;
+  <div class="grid">${groupedCourses(vis(DB.courses)).slice(0, 6).map(courseCard).join('')}</div>`;
 }
 const annCard = a => `<article class="card">
   ${a.image_url ? `<img class="cover" src="${esc(a.image_url)}" alt="">` : ''}
   <h3>${esc(a.title)}</h3><p>${esc(a.body || '')}</p>
   <p>${a.created_at ? new Date(a.created_at).toLocaleDateString('ar-IQ') : ''}</p></article>`;
+const TG_USER = 'khotwa_26';
+function registerMessage(c, target = {}) {
+  const university = target.university || c.university || '';
+  const college = target.college || c.college || '';
+  const department = target.department || c.department || '';
+  const price = c.price_iqd == null ? 'لم يُحدّد بعد'
+    : Number(c.price_iqd).toLocaleString('ar-IQ') + ' دينار عراقي';
+  return [
+    'السلام عليكم، أرغب بالاستفسار والتسجيل في كورس منصة خطوة:',
+    university ? `الجامعة: ${university}` : '',
+    college ? `الكلية: ${college}` : '',
+    department ? `القسم / التخصص: ${department}` : '',
+    `الكورس: ${c.name}`,
+    c.description ? `محتويات الكورس: ${c.description}` : '',
+    `السعر: ${price}`,
+    'أرجو تزويدي بتفاصيل التسجيل وطريقة الدفع.'
+  ].filter(Boolean).join('\n');
+}
+const registerLink = (c, target) =>
+  `https://t.me/${TG_USER}?text=${encodeURIComponent(registerMessage(c, target))}`;
 const courseCard = c => `<article class="card">
-  ${c.image_url ? `<img class="cover" src="${esc(c.image_url)}" alt="">`
-    : '<img class="cover" alt="" src="icons/icon-512.png">'}
+  ${coverHTML(c.image_url, c.name, '🎓')}
   <h3>${esc(c.name)}</h3>
-  <p>${esc(c.university || '')} ${c.department ? '— ' + esc(c.department) : ''}</p>
+  ${c.covers?.length > 1
+    ? `<p>يناسب ${c.covers.length} قسم في جامعات مختلفة</p>`
+    : `<p>${esc(c.university || '')} ${c.department ? '— ' + esc(c.department) : ''}</p>`}
   ${c.instructor ? `<p>المحاضر: ${esc(c.instructor)}</p>` : ''}
   <p>${esc(c.description || '')}</p>
   <div class="price">${fmtPrice(c.price_iqd)}</div>
   <span class="badge ${c.registration_open ? 'teal' : 'gold'}">${c.registration_open ? 'التسجيل مفتوح' : 'التسجيل مغلق حالياً'}</span>
-  <p style="margin-top:12px"><a class="btn small" href="https://t.me/khotwa_26" target="_blank" rel="noopener">التفاصيل والتواصل</a></p>
+  ${c.covers?.length > 1
+    ? `<details class="covers reg-choose"><summary>📩 الاستفسار والتسجيل — اختر جامعتك وقسمك</summary>
+       <p class="guide-hint">اضغط جامعتك وقسمك، وتنفتح رسالة تسجيل جاهزة بهذا الكورس في تيليگرام.</p>
+       <ul class="clean">${c.covers.map(x => `<li><a href="${esc(registerLink(c, x))}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul></details>`
+    : `<p style="margin-top:12px"><a class="btn small" href="${esc(registerLink(c))}" target="_blank" rel="noopener">📩 الاستفسار والتسجيل بالكورس</a></p>`}
 </article>`;
 
 function crumbs(items) {
@@ -162,52 +232,91 @@ function crumbs(items) {
   ).join('')}</div>`;
 }
 function guideView() {
+  const backgrounds = ['علوم حياة', 'تحليلات مرضية', 'طب وجراحة عامة', 'طب الأسنان', 'صيدلة',
+    'طب بيطري', 'كيمياء', 'تقنيات المختبرات الطبية', 'تقنيات أحيائية'];
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'دليل الجامعات' }]) +
   `<h2 class="sec">دليل <i>الجامعات العراقية</i></h2>
-   <div class="filters"><input id="q" placeholder="ابحث عن جامعة أو قسم…" style="flex:1">
-   <select id="govFilter"><option value="">كل المحافظات</option>
-   ${vis(DB.governorates).map(g => `<option>${esc(g.name)}</option>`).join('')}</select></div>
+   <p class="guide-hint">ابحث بالاسم، أو صفّي حسب المحافظة والتخصص وشهادتك حتى تطلع لك بس الأقسام المناسبة إلك.</p>
+   <div class="filters guide-filters">
+     <input id="q" placeholder="ابحث عن جامعة أو قسم أو مادة…" aria-label="بحث">
+     <select id="govFilter" aria-label="المحافظة"><option value="">كل المحافظات</option>
+       ${vis(DB.governorates).map(g => `<option>${esc(g.name)}</option>`).join('')}</select>
+     <select id="specFilter" aria-label="التخصص"><option value="">كل التخصصات</option>
+       ${[...SPECIALTIES, 'تخصصات أخرى'].map(x => `<option>${esc(x)}</option>`).join('')}</select>
+     <select id="bgFilter" aria-label="شهادتك"><option value="">شنو شهادتك؟ (اختياري)</option>
+       ${backgrounds.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+   </div>
    <div id="results"></div>`;
 }
-function searchResults(q, gov) {
-  const nq = norm(q);
+function searchResults(q, gov, spec = '', bg = '') {
+  const nq = norm(q), nbg = norm(bg);
+  const uniGov = name => DB.universities.find(u => u.name === name)?.governorate;
+  const deps = vis(DB.departments).filter(d =>
+    (!gov || uniGov(d.university) === gov) &&
+    (!spec || specialtyOf(d) === spec) &&
+    (!nbg || norm((d.backgrounds || []).join(' ')).includes(nbg)) &&
+    (!nq || norm([d.department, d.college, d.university, specialtyOf(d),
+      ...(d.subjects || [])].join(' ')).includes(nq)));
+  const depUnis = new Set(deps.map(d => d.university));
   const unis = vis(DB.universities).filter(u =>
     (!gov || u.governorate === gov) &&
-    (!nq || norm(u.name + ' ' + u.governorate + ' ' + (u.city || '')).includes(nq)));
-  const deps = vis(DB.departments).filter(d =>
-    (!gov || DB.universities.find(u => u.name === d.university)?.governorate === gov) &&
-    (!nq || norm([d.department, d.college, d.university, ...(d.subjects || []),
-      ...(d.backgrounds || [])].join(' ')).includes(nq)));
-  return `<h2 class="sec">الجامعات <i>(${unis.length})</i></h2>
-  <div class="grid">${unis.map(u => `
-    <button class="card" data-go="uni/${encodeURIComponent(u.name)}">
-      ${u.image_url ? `<img class="cover" src="${esc(u.image_url)}" alt="">` : ''}
-      <h3>🏛️ ${esc(u.name)}</h3><p>${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''}</p>
-      <p>${vis(DB.departments).filter(d => d.university === u.name).length} قسم</p>
-    </button>`).join('') || MISSING}</div>
-  ${nq ? `<h2 class="sec">الأقسام المطابقة <i>(${deps.length})</i></h2>
+    ((spec || bg) ? depUnis.has(u.name)
+      : (!nq || norm(u.name + ' ' + u.governorate + ' ' + (u.city || '')).includes(nq) || depUnis.has(u.name))));
+  const filtering = !!(nq || gov || spec || bg);
+  if (filtering && !unis.length && !deps.length)
+    return `<div class="missing">ما لقينا نتيجة مطابقة. جرّب كلمة أقصر، أو شيل أحد الفلاتر.</div>`;
+  return `<p class="result-summary">${filtering
+      ? `وجدنا <b>${unis.length}</b> جامعة و<b>${deps.length}</b> قسم مطابق`
+      : `اختر جامعة للبدء — <b>${unis.length}</b> جامعة ومعهد`}</p>
+  <h2 class="sec">الجامعات <i>(${unis.length})</i></h2>
+  <div class="grid">${unis.map(uniCard).join('') || MISSING}</div>
+  ${filtering ? `<h2 class="sec">الأقسام المطابقة <i>(${deps.length})</i></h2>
   <div class="grid">${deps.map(depCard).join('') || MISSING}</div>` : ''}`;
 }
-const depCard = d => `<button class="card" data-go="dep/${encodeURIComponent(d.id)}">
-  <h3>${esc(d.department)}</h3><p>${esc(d.university)} — ${esc(d.college || '')}</p>
-  ${d.status ? `<span class="badge gold">${esc(d.status)}</span>` : ''}</button>`;
+const depCard = d => {
+  const courses = vis(DB.courses).filter(c => c.department_id === d.id && c.price_iqd != null);
+  const from = courses.length ? Math.min(...courses.map(c => c.price_iqd)) : null;
+  return `<button class="card" data-go="dep/${encodeURIComponent(d.id)}">
+    ${coverHTML(d.image_url, d.department, SPEC_ICON[specialtyOf(d)])}
+    <span class="badge teal">${SPEC_ICON[specialtyOf(d)]} ${esc(specialtyOf(d))}</span>
+    <h3>${esc(d.department)}</h3>
+    <p>${esc(d.university)}${d.college ? ' — ' + esc(d.college) : ''}</p>
+    ${(d.subjects || []).length ? `<div class="tags">${d.subjects.slice(0, 3).map(x => `<span class="badge">${esc(x)}</span>`).join('')}${d.subjects.length > 3 ? `<span class="badge gold">+${d.subjects.length - 3} مواد</span>` : ''}</div>` : ''}
+    ${from != null ? `<p class="from-price">الكورسات تبدأ من <b>${fmtPrice(from)}</b></p>` : ''}
+    ${(d.attachments || []).length ? `<span class="badge gold">📎 صور ومرفقات الجامعة (${d.attachments.length})</span>` : ''}
+    ${d.status && d.status !== 'معتمدة' ? `<span class="badge gold">${esc(d.status)}</span>` : ''}
+  </button>`;
+};
 
 function govView(name) {
+  const gov = DB.governorates.find(g => g.name === name);
   const unis = vis(DB.universities).filter(u => u.governorate === name);
+  const deps = vis(DB.departments).filter(d => unis.some(u => u.name === d.university));
+  const attachments = deps.reduce((n, d) => n + (d.attachments || []).length, 0);
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الدليل', go: 'guide' }, { label: name }]) +
-  `<h2 class="sec">جامعات <i>${esc(name)}</i></h2>
-   <div class="grid">${unis.map(u => `
-     <button class="card" data-go="uni/${encodeURIComponent(u.name)}">
-       ${u.image_url ? `<img class="cover" src="${esc(u.image_url)}" alt="">` : ''}
-       <h3>🏛️ ${esc(u.name)}</h3><p>${esc(u.city || '')}</p>
-       <p>${vis(DB.departments).filter(d => d.university === u.name).length} قسم</p>
-     </button>`).join('') || MISSING}</div>`;
+  `<section class="uni-hero gov-hero">${coverHTML(gov?.image_url, name, '📍', 'hero-cover contain')}
+    <div><h2>محافظة ${esc(name)}</h2>
+    <p>${unis.length} جامعة / معهد · ${deps.length} قسم وتخصص${attachments ? ` · ${attachments} صورة ومرفق من الجامعات` : ''}</p>
+    <p class="guide-hint">كل تفاصيل المحافظة بهذه الصفحة: اختر الجامعة أو القسم، وبداخل كل قسم الخلفيات ومواد التنافسي والكورسات وصور ومرفقات الجامعة.</p></div>
+  </section>
+  <h2 class="sec">جامعات <i>${esc(name)}</i></h2>
+  <div class="grid">${unis.map(uniCard).join('') || MISSING}</div>` +
+  unis.map(u => {
+    const udeps = deps.filter(d => d.university === u.name);
+    return udeps.length ? `<h2 class="sec">${esc(u.name)} <i>(${udeps.length} قسم)</i></h2>
+      <div class="grid">${udeps.map(depCard).join('')}</div>` : '';
+  }).join('');
 }
 function uniView(name) {
   const u = DB.universities.find(x => x.name === name);
   if (!u) return MISSING;
+  const deps = vis(DB.departments).filter(d => d.university === name);
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: u.governorate, go: 'gov/' + encodeURIComponent(u.governorate) }, { label: name }]) +
-  `<h2 class="sec">${esc(name)}</h2><p>${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''}</p>` +
+  `<section class="uni-hero">${coverHTML(u.image_url, name, '🏛️', 'hero-cover')}
+    <div><h2>${esc(name)}</h2>
+    <p>📍 ${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''} · ${deps.length} قسم / تخصص</p>
+    <div class="tags">${[...new Set(deps.map(specialtyOf))].map(x => `<span class="badge">${SPEC_ICON[x] || ''} ${esc(x)}</span>`).join('')}</div></div>
+  </section>` +
   collegesOf(name).map(col => `<h2 class="sec">${esc(col)}</h2>
     <div class="grid">${depsOf(name, col).map(depCard).join('')}</div>`).join('');
 }
@@ -221,28 +330,41 @@ function depView(id) {
   const seats = (d.seats_general != null || d.seats_private != null)
     ? `<p>المقاعد العامة: <b>${d.seats_general ?? 'لم تُحدّد'}</b> — المقاعد الخاصة: <b>${d.seats_private ?? 'لم تُحدّد'}</b></p>${d.seats_note ? `<p>${esc(d.seats_note)}</p>` : ''}`
     : MISSING;
+  const acc = (title, body, open = false) =>
+    `<details class="acc" ${open ? 'open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
   return crumbs([{ label: 'الرئيسية', go: 'home' },
     { label: d.university, go: 'uni/' + encodeURIComponent(d.university) },
     { label: d.department }]) +
   `<section class="panel">
+    ${coverHTML(d.image_url, d.department, SPEC_ICON[specialtyOf(d)], 'hero-cover')}
+    <span class="badge teal">${SPEC_ICON[specialtyOf(d)]} ${esc(specialtyOf(d))}</span>
     <h2>${esc(d.department)}</h2>
     <p>${esc(d.university)} — ${esc(d.college || 'لم تُحدّد الكلية بعد')}</p>
     ${d.degree ? `<span class="badge">نوع الدراسة: ${esc(d.degree)}</span>` : ''}
-    ${d.status ? `<span class="badge gold">حالة المعلومات: ${esc(d.status)}</span>` : ''}
-    <h4>الخلفيات العلمية المقبولة</h4>${listOrMissing(d.backgrounds)}
-    <h4>مواد الامتحان التنافسي</h4>${listOrMissing(d.subjects)}
-    <h4>المصادر والمراجع</h4>${listOrMissing(d.sources)}
-    <h4>المقاعد</h4>${seats}
-    ${d.notes ? `<h4>ملاحظات</h4><p>${esc(d.notes)}</p>` : ''}
-    <p style="color:var(--mut);margin-top:16px">آخر تحديث: ${d.updated_at ? new Date(d.updated_at).toLocaleDateString('ar-IQ') : 'لم تُحدّد المعلومات بعد'}</p>
+    ${d.status && d.status !== 'معتمدة' ? `<span class="badge gold">حالة المعلومات: ${esc(d.status)}</span>` : ''}
+    ${acc('✅ الخلفيات العلمية المقبولة', listOrMissing(d.backgrounds), true)}
+    ${acc('📝 مواد الامتحان التنافسي', listOrMissing(d.subjects), true)}
+    ${acc('📚 المصادر والمراجع', listOrMissing(d.sources))}
+    ${acc('🎟️ المقاعد', seats)}
+    ${(d.attachments || []).length ? acc('📎 صور ومرفقات الجامعة — مواد التنافسي والخلفيات',
+      `<div class="gallery">${d.attachments.map(a => `
+        <figure><a href="${esc(a.image_url)}" target="_blank" rel="noopener">
+          <img src="${esc(a.image_url)}" alt="${esc(a.title || d.department)}" loading="lazy"></a>
+          <figcaption>${esc(a.title || '')}<span>اضغط الصورة لتكبيرها</span></figcaption></figure>`).join('')}</div>`, true) : ''}
+    ${d.notes ? acc('ℹ️ ملاحظات', `<p>${esc(d.notes)}</p>`) : ''}
+    <p style="color:var(--mut);margin-top:16px">آخر تحديث: ${d.updated_at ? new Date(d.updated_at).toLocaleDateString('ar-IQ') : 'بيانات الدليل الحالي'}</p>
   </section>
-  <h2 class="sec">الكورسات <i>المناسبة</i></h2>
-  <div class="grid">${courses.map(courseCard).join('') || MISSING}</div>`;
+  <h2 class="sec">الكورسات <i>المناسبة لهذا القسم</i></h2>
+  <div class="grid">${courses.map(courseCard).join('') ||
+    '<div class="missing">لا يوجد كورس مذكور لهذا القسم بعد — تواصل مع المنصة للاستفسار.</div>'}</div>`;
 }
 function coursesView() {
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الكورسات' }]) +
   `<h2 class="sec">الكورسات <i>التعليمية</i></h2>
-   <div class="filters"><input id="cq" placeholder="ابحث عن كورس أو تخصص…" style="flex:1">
+   <p class="guide-hint">الكورسات المتشابهة مجمّعة ببطاقة وحدة، ومكتوب جواها لأي جامعات وأقسام تناسب.</p>
+   <div class="filters"><input id="cq" placeholder="ابحث عن كورس أو مادة أو تخصص…" style="flex:1">
+   <select id="cuni" aria-label="الجامعة"><option value="">كل الجامعات</option>
+     ${vis(DB.universities).map(u => `<option>${esc(u.name)}</option>`).join('')}</select>
    <select id="copen"><option value="">كل الحالات</option><option value="1">التسجيل مفتوح</option><option value="0">التسجيل مغلق</option></select></div>
    <div class="grid" id="courseGrid"></div>`;
 }
@@ -289,7 +411,7 @@ function contactView() {
 const ENTITIES = {
   governorates: { label: 'المحافظات', fields: [['name','الاسم'],['image_url','صورة (رابط أو رفع)','image'],['sort','الترتيب','number'],['visible','ظاهر','check']] },
   universities: { label: 'الجامعات', fields: [['name','الاسم'],['governorate','المحافظة'],['city','المدينة'],['image_url','صورة','image'],['sort','الترتيب','number'],['visible','ظاهر','check']] },
-  departments: { label: 'الأقسام', fields: [['department','اسم القسم'],['university','الجامعة'],['college','الكلية'],['degree','نوع الدراسة'],['backgrounds','الخلفيات العلمية (سطر لكل واحدة)','lines'],['subjects','مواد الامتحان (سطر لكل مادة)','lines'],['sources','المصادر (سطر لكل مصدر)','lines'],['seats_general','المقاعد العامة','number'],['seats_private','المقاعد الخاصة','number'],['seats_note','ملاحظة المقاعد'],['notes','ملاحظات','area'],['status','حالة المعلومات'],['sort','الترتيب','number'],['visible','ظاهر','check']] },
+  departments: { label: 'الأقسام', fields: [['department','اسم القسم'],['university','الجامعة'],['college','الكلية'],['degree','نوع الدراسة'],['backgrounds','الخلفيات العلمية (سطر لكل واحدة)','lines'],['subjects','مواد الامتحان (سطر لكل مادة)','lines'],['sources','المصادر (سطر لكل مصدر)','lines'],['seats_general','المقاعد العامة','number'],['seats_private','المقاعد الخاصة','number'],['seats_note','ملاحظة المقاعد'],['notes','ملاحظات','area'],['status','حالة المعلومات'],['image_url','صورة القسم','image'],['sort','الترتيب','number'],['visible','ظاهر','check']] },
   courses: { label: 'الكورسات', fields: [['name','اسم الكورس'],['university','الجامعة'],['department','القسم'],['instructor','المحاضر'],['description','الوصف والمحتويات','area'],['price_iqd','السعر (دينار)','number'],['image_url','صورة الكورس','image'],['registration_open','التسجيل مفتوح','check'],['sort','الترتيب','number'],['visible','ظاهر','check']] },
   announcements: { label: 'الإعلانات', fields: [['title','العنوان'],['body','النص','area'],['image_url','صورة','image'],['visible','ظاهر','check']] }
 };
@@ -402,25 +524,33 @@ function render() {
 function bind(page) {
   document.querySelectorAll('[data-go]').forEach(b =>
     b.onclick = () => location.hash = b.dataset.go);
+  document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
+    sessionStorage.setItem('khotwa-spec', b.dataset.chip);
+    sessionStorage.removeItem('khotwa-q');
+    location.hash = 'guide';
+  });
   const hs = $('#heroSearch');
   if (hs) hs.onsubmit = e => { e.preventDefault();
     sessionStorage.setItem('khotwa-q', new FormData(hs).get('q'));
     location.hash = 'guide'; };
   if (page === 'guide') {
-    const q = $('#q'), gov = $('#govFilter');
+    const q = $('#q'), gov = $('#govFilter'), spec = $('#specFilter'), bg = $('#bgFilter');
     q.value = sessionStorage.getItem('khotwa-q') || '';
-    const upd = () => { $('#results').innerHTML = searchResults(q.value, gov.value);
+    spec.value = sessionStorage.getItem('khotwa-spec') || '';
+    sessionStorage.removeItem('khotwa-spec');
+    const upd = () => { $('#results').innerHTML = searchResults(q.value, gov.value, spec.value, bg.value);
       document.querySelectorAll('#results [data-go]').forEach(b =>
         b.onclick = () => location.hash = b.dataset.go); };
-    q.oninput = gov.onchange = upd; upd();
+    q.oninput = gov.onchange = spec.onchange = bg.onchange = upd; upd();
   }
   if (page === 'courses') {
-    const q = $('#cq'), open = $('#copen');
-    const upd = () => { $('#courseGrid').innerHTML = vis(DB.courses).filter(c =>
-      (!q.value || norm(c.name + ' ' + (c.department || '') + ' ' + (c.university || '')).includes(norm(q.value))) &&
+    const q = $('#cq'), open = $('#copen'), uni = $('#cuni');
+    const upd = () => { $('#courseGrid').innerHTML = groupedCourses(vis(DB.courses).filter(c =>
+      (!q.value || norm([c.name, c.description, c.department, c.university].join(' ')).includes(norm(q.value))) &&
+      (!uni.value || c.university === uni.value) &&
       (open.value === '' || String(c.registration_open ? 1 : 0) === open.value)
-    ).map(courseCard).join('') || MISSING; };
-    q.oninput = open.onchange = upd; upd();
+    )).map(courseCard).join('') || '<div class="missing">ما لقينا كورس مطابق — جرّب كلمة ثانية أو شيل الفلتر.</div>'; };
+    q.oninput = open.onchange = uni.onchange = upd; upd();
   }
   if (page === 'admin') bindAdmin();
 }
