@@ -290,7 +290,7 @@ function govView(name) {
     <div><h2>محافظة ${esc(name)}</h2>
     <p>${unis.length} جامعة / معهد · ${deps.length} قسم وتخصص${attachments ? ` · ${attachments} صورة ومرفق من الجامعات` : ''}</p>
     <p class="guide-hint">كل تفاصيل جامعات وأقسام المحافظة معروضة هنا مباشرة: الخلفيات، مواد التنافسي، المصادر، المقاعد، الكورسات والأسعار، وصور ومرفقات الجامعات.</p>
-    <div class="chips">${unis.map(u => `<a class="chip" href="#uni-${esc(u.id)}">${esc(u.name)}</a>`).join('')}</div></div>
+    <div class="chips">${unis.map(u => `<button type="button" class="chip" data-scroll="uni-${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div></div>
   </section>` +
   unis.map(u => {
     const udeps = deps.filter(d => d.university === u.name);
@@ -307,7 +307,7 @@ function uniView(name) {
     <div><h2>${esc(name)}</h2>
     <p>📍 ${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''} · ${deps.length} قسم / تخصص</p>
     <p class="guide-hint">كل تفاصيل أقسام الجامعة معروضة هنا مباشرة، بدون الحاجة للضغط على كل قسم.</p>
-    <div class="chips">${deps.map(d => `<a class="chip" href="#${esc(d.id)}">${esc(d.department)}</a>`).join('')}</div></div>
+    <div class="chips">${deps.map(d => `<button type="button" class="chip" data-scroll="${esc(d.id)}">${esc(d.department)}</button>`).join('')}</div></div>
   </section>` +
   deps.map(depSection).join('');
 }
@@ -502,12 +502,17 @@ async function uploadImage(file) {
 /* ---------- Router & events ---------- */
 function render() {
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'home';
-  const [page, arg] = hash.split('/');
+  const slash = hash.indexOf('/');
+  const page = slash < 0 ? hash : hash.slice(0, slash);
+  const arg = slash < 0 ? '' : hash.slice(slash + 1);
   const views = { home: homeView, guide: guideView, courses: coursesView,
     updates: updatesView, student: studentView, sources: sourcesView,
     contact: contactView, admin: adminView,
     gov: () => govView(arg), uni: () => uniView(arg), dep: () => depView(arg) };
   $('#app').innerHTML = (views[page] || homeView)();
+  document.querySelectorAll('[data-scroll]').forEach(b =>
+    b.onclick = () => document.getElementById(b.dataset.scroll)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   window.scrollTo({ top: 0 });
   bind(page);
 }
