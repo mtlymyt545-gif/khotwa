@@ -328,10 +328,13 @@ function uniView(name) {
   `<section class="uni-hero">${coverHTML(u.image_url, name, '🏛️', 'hero-cover')}
     <div><h2>${esc(name)}</h2>
     <p>📍 ${esc(u.governorate)}${u.city ? ' — ' + esc(u.city) : ''} · ${deps.length} قسم / تخصص</p>
-    <p class="guide-hint">كل تفاصيل أقسام الجامعة معروضة هنا مباشرة، بدون الحاجة للضغط على كل قسم.</p>
-    <div class="chips">${deps.map(d => `<button type="button" class="chip" data-scroll="${esc(d.id)}">${esc(d.department)}</button>`).join('')}</div></div>
-  </section>` +
-  deps.map(depSection).join('') + motivationHTML();
+    <p class="guide-hint">اختر القسم اللي تريده، وتظهر لك تفاصيله وكورساته مرتبة في صفحة واحدة.</p></div>
+  </section>
+  <div class="uni-options">${deps.map(d => `<button type="button" class="uni-option" data-go="dep/${encodeURIComponent(d.id)}">
+      <span class="uni-option-icon">🎓</span>
+      <span class="uni-option-text"><b>${esc(d.department)}</b>
+      <small>${esc(d.college || '')}${d.degree ? ' · ' + esc(d.degree) : ''}${(d.courses || []).length ? ' · ' + d.courses.length + ' كورس' : ''}</small></span>
+      <span class="uni-option-arrow">‹</span></button>`).join('') || MISSING}</div>` + motivationHTML();
 }
 function listOrMissing(arr) {
   return arr?.length ? `<ul class="clean">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : MISSING;
@@ -368,7 +371,7 @@ function depView(id) {
   if (!d) return MISSING;
   return crumbs([{ label: 'الرئيسية', go: 'home' },
     { label: d.university, go: 'uni/' + encodeURIComponent(d.university) },
-    { label: d.department }]) + depSection(d);
+    { label: d.department }]) + depSection(d) + motivationHTML();
 }
 function coursesView() {
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الكورسات' }]) +
