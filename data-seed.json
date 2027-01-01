@@ -2396,6 +2396,19 @@
   }
  ],
  "governorate_images": {
-  "النجف الأشرف": "images/najaf/najaf-guide-cover.jpg"
+  "النجف الأشرف": "images/governorates/najaf.jpg",
+  "واسط": "images/governorates/wasit.jpg",
+  "بغداد": "images/governorates/baghdad.jpg",
+  "نينوى": "images/governorates/nineveh.jpg",
+  "البصرة": "images/governorates/basra.jpg",
+  "ذي قار": "images/governorates/dhiqar.jpg",
+  "بابل": "images/governorates/babylon.jpg",
+  "صلاح الدين": "images/governorates/salahaddin.jpg",
+  "الأنبار": "images/governorates/anbar.jpg",
+  "كربلاء المقدسة": "images/governorates/karbala.jpg",
+  "ميسان": "images/governorates/maysan.jpg",
+  "المثنى": "images/governorates/muthanna.jpg",
+  "كركوك": "images/governorates/kirkuk.jpg",
+  "الديوانية": "images/governorates/diwaniyah.jpg"
  }
 }

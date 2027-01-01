@@ -168,7 +168,7 @@ function homeView() {
   <div class="grid">${vis(DB.governorates).map(g => `
     <button class="card" data-go="gov/${encodeURIComponent(g.name)}">
       ${coverHTML(g.image_url, g.name, '📍', 'contain')}
-      <h3>📍 ${esc(g.name)}</h3>
+      <h3>${esc(g.name)}</h3>
       <p>${vis(DB.universities).filter(u => u.governorate === g.name).length} جامعة / معهد</p>
     </button>`).join('')}</div>
   ${vis(DB.announcements).length ? `<h2 class="sec">آخر <i>التحديثات</i></h2>
