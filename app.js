@@ -174,7 +174,7 @@ function homeView() {
   ${vis(DB.announcements).length ? `<h2 class="sec">آخر <i>التحديثات</i></h2>
   <div class="grid">${vis(DB.announcements).slice(0, 3).map(annCard).join('')}</div>` : ''}
   <h2 class="sec">كورسات <i>مميزة</i></h2>
-  <div class="grid">${groupedCourses(vis(DB.courses)).slice(0, 6).map(courseCard).join('')}</div>`;
+  <div class="grid">${groupedCourses(vis(DB.courses)).slice(0, 6).map(courseCard).join('')}</div>` + reviewsHTML();
 }
 const annCard = a => `<article class="card">
   ${a.image_url ? `<img class="cover" src="${esc(a.image_url)}" alt="">` : ''}
@@ -298,6 +298,16 @@ function govView(name) {
       <small>${udeps.map(d => esc(d.department)).join(' · ') || 'تُضاف الأقسام لاحقًا'}</small></span>
       <span class="uni-option-arrow">‹</span></button>`;
   }).join('') || MISSING}</div>` + motivationHTML();
+}
+
+function reviewsHTML() {
+  const imgs = [1,2,3,4,5,6,7,8].map(n =>
+    `<a class="review-card" href="images/reviews/review-${n}.jpg" target="_blank" rel="noopener">
+       <img src="images/reviews/review-${n}.jpg" alt="رأي طالب من طلاب منصة خطوة" loading="lazy">
+     </a>`).join('');
+  return `<h2 class="sec">آراء <i>طلابنا</i> 💬</h2>
+  <p class="guide-hint">رسائل حقيقية من طلابنا بعد الشرح والاختبارات. اسحب لليمين واليسار، واضغط أي صورة لتكبيرها.</p>
+  <div class="reviews">${imgs}</div>` + motivationHTML();
 }
 function motivationHTML() {
   return `<section class="panel motivate">
