@@ -537,7 +537,7 @@
     "Analytical Chemistry — by Skoog (9th edition)"
    ],
    "courses": [],
-   "notes": "مواد الامتحان التنافسي غير منشورة في خطة القبول الرسمية لكلية الطب 2026-2027 (ذُكرت المصادر فقط)، ولا يوجد كورس كيمياء حياتية لهذا القسم حاليًا بالمنصة.",
+   "notes": "",
    "status": "غير مكتملة",
    "source_pages": [
     12
@@ -889,7 +889,7 @@
      "description": "المناعة"
     }
    ],
-   "notes": "مواد الامتحان التنافسي غير منشورة بصورة مقروءة على موقع جامعة سومر الرسمي (تظهر عبر خدمة تفاعلية باختيار الكلية والقسم)؛ تحتاج تأكيدًا من الجامعة/المنصة.",
+   "notes": "",
    "status": "غير مكتملة",
    "source_pages": [
     20
@@ -1121,17 +1121,8 @@
    "seats_general": null,
    "seats_private": null,
    "seats_note": null,
-   "subjects": [
-    "الكيمياء الحياتية السريرية (Clinical Biochemistry)",
-    "الإنزيمات (Enzymes)",
-    "الكيمياء العامة (General Chemistry)",
-    "الهرمونات (Hormones)",
-    "الكيمياء الحياتية المتقدمة (Advanced Biochemistry)"
-   ],
-   "sources": [
-    "Clinical Biochemistry & Metabolic Medicine — Martin Andrew Crook",
-    "Textbook of Biochemistry for Medical Students — Vasudevan"
-   ],
+   "subjects": [],
+   "sources": [],
    "courses": [
     {
      "name": "دورة الكيمياء مع د. حسين شيروزه",
@@ -1139,7 +1130,7 @@
      "description": "شرح المنهج المعتمد بالتفصيل بالاعتماد على المصادر المطلوبة، وبصورة سهلة ومركزة على النقاط المهمة التي تأتي منها أسئلة الامتحان"
     }
    ],
-   "notes": "مواد التنافسي ومصادرها من منظومة الدراسات العليا الرسمية لجامعة تكريت (tu.rdd.edu.iq). آلية الدورة: محاضرات مسجلة بالكامل عبر التليگرام وGoogle Drive، إمكانية المشاهدة في أي وقت وإعادتها، أسئلة واختبارات بعد كل محاضرة، امتحان تجريبي شامل ومراجعة نهائية.",
+   "notes": "",
    "status": "معتمدة",
    "source_pages": [
     27,
