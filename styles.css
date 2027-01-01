@@ -212,3 +212,14 @@ h2.sec{margin:44px 0 18px;font-size:clamp(21px,3vw,26px)}
 .btn.small{min-height:48px;font-size:15px}
 .missing{padding:16px 18px;line-height:1.9}
 @media(max-width:640px){body{font-size:16.5px}.panel{padding:22px 18px}.grid{grid-template-columns:1fr}}
+
+.uni-options{display:grid;gap:14px;margin:26px 0}
+.uni-option{display:flex;align-items:center;gap:16px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;cursor:pointer;font:inherit;color:var(--ink)}
+.uni-option:active{border-color:var(--teal)}
+.uni-option-icon{font-size:30px}
+.uni-option-text{flex:1;display:grid;gap:4px}
+.uni-option-text b{font-size:18px;line-height:1.6;color:var(--navy)}
+.uni-option-text small{font-size:14px;line-height:1.9;color:var(--muted)}
+.uni-option-arrow{font-size:28px;color:var(--teal)}
+.motivate{background:linear-gradient(180deg,#f2f7f5,#fff)}
+.motivate .btn{margin-top:14px}

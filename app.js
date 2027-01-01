@@ -284,19 +284,31 @@ function govView(name) {
   const gov = DB.governorates.find(g => g.name === name);
   const unis = vis(DB.universities).filter(u => u.governorate === name);
   const deps = vis(DB.departments).filter(d => unis.some(u => u.name === d.university));
-  const attachments = deps.reduce((n, d) => n + (d.attachments || []).length, 0);
   return crumbs([{ label: 'الرئيسية', go: 'home' }, { label: 'الدليل', go: 'guide' }, { label: name }]) +
   `<section class="uni-hero gov-hero">${coverHTML(gov?.image_url, name, '📍', 'hero-cover contain')}
     <div><h2>محافظة ${esc(name)}</h2>
-    <p>${unis.length} جامعة / معهد · ${deps.length} قسم وتخصص${attachments ? ` · ${attachments} صورة ومرفق من الجامعات` : ''}</p>
-    <p class="guide-hint">كل تفاصيل جامعات وأقسام المحافظة معروضة هنا مباشرة: الخلفيات، مواد التنافسي، المصادر، المقاعد، الكورسات والأسعار، وصور ومرفقات الجامعات.</p>
-    <div class="chips">${unis.map(u => `<button type="button" class="chip" data-scroll="uni-${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div></div>
-  </section>` +
-  unis.map(u => {
+    <p>${unis.length} جامعة / معهد · ${deps.length} قسم وتخصص</p>
+    <p class="guide-hint">اختر جامعتك أو معهدك، وتظهر لك كل التفاصيل مرتبة في صفحة واحدة: الخلفيات، مواد التنافسي، المصادر، المقاعد، الكورسات والأسعار.</p></div>
+  </section>
+  <div class="uni-options">${unis.map(u => {
     const udeps = deps.filter(d => d.university === u.name);
-    return udeps.length ? `<h2 class="sec" id="uni-${esc(u.id)}">${esc(u.name)} <i>(${udeps.length} قسم)</i></h2>` +
-      udeps.map(depSection).join('') : '';
-  }).join('');
+    return `<button type="button" class="uni-option" data-go="uni/${encodeURIComponent(u.name)}">
+      <span class="uni-option-icon">🏛️</span>
+      <span class="uni-option-text"><b>${esc(u.name)}</b>
+      <small>${udeps.map(d => esc(d.department)).join(' · ') || 'تُضاف الأقسام لاحقًا'}</small></span>
+      <span class="uni-option-arrow">‹</span></button>`;
+  }).join('') || MISSING}</div>` + motivationHTML();
+}
+function motivationHTML() {
+  return `<section class="panel motivate">
+    <h2>ليش تسجّل ويا خطوة؟ 🎓</h2>
+    <ul class="clean">
+      <li>شرح مرتب على مواد الامتحان التنافسي لقسمك بالضبط، بدون تشتيت.</li>
+      <li>تعرف الخلفيات المقبولة والمواد والمصادر قبل ما تبدي، وتختار الكورس المناسب إلك.</li>
+      <li>تسجيل سريع عبر تيليگرام برسالة جاهزة باسم جامعتك وقسمك وكورسك.</li>
+    </ul>
+    <a class="btn" target="_blank" rel="noopener" href="https://t.me/khotwa_26">📩 ابدأ التسجيل عبر تيليگرام</a>
+  </section>`;
 }
 function uniView(name) {
   const u = DB.universities.find(x => x.name === name);
@@ -309,7 +321,7 @@ function uniView(name) {
     <p class="guide-hint">كل تفاصيل أقسام الجامعة معروضة هنا مباشرة، بدون الحاجة للضغط على كل قسم.</p>
     <div class="chips">${deps.map(d => `<button type="button" class="chip" data-scroll="${esc(d.id)}">${esc(d.department)}</button>`).join('')}</div></div>
   </section>` +
-  deps.map(depSection).join('');
+  deps.map(depSection).join('') + motivationHTML();
 }
 function listOrMissing(arr) {
   return arr?.length ? `<ul class="clean">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : MISSING;
