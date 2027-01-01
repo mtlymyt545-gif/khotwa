@@ -9,7 +9,8 @@ const fmtPrice = n => n == null ? 'لم يُحدّد السعر بعد'
   : Number(n).toLocaleString('en-US') + ' <small>دينار عراقي</small>';
 const norm = s => String(s || '').toLowerCase()
   .replace(/[ً-ٰٟ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه')
-  .replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
+  .replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .replace(/(^|\s)ابن(?=\s|$)/g, '$1بن').replace(/\s+/g, ' ').trim();
 
 let DB = null;          // {governorates, universities, departments, courses, announcements, settings}
 let adminAuthed = sessionStorage.getItem('khotwa-admin') === '1';
@@ -246,13 +247,13 @@ function searchResults(q, gov, spec = '', bg = '') {
     (!gov || uniGov(d.university) === gov) &&
     (!spec || specialtyOf(d) === spec) &&
     (!nbg || norm((d.backgrounds || []).join(' ')).includes(nbg)) &&
-    (!nq || norm([d.department, d.college, d.university, specialtyOf(d),
-      ...(d.subjects || [])].join(' ')).includes(nq)));
+    (!nq || nq.split(' ').every(w => norm([d.department, d.college, d.university, specialtyOf(d),
+      ...(d.subjects || [])].join(' ')).includes(w))));
   const depUnis = new Set(deps.map(d => d.university));
   const unis = vis(DB.universities).filter(u =>
     (!gov || u.governorate === gov) &&
     ((spec || bg) ? depUnis.has(u.name)
-      : (!nq || norm(u.name + ' ' + u.governorate + ' ' + (u.city || '')).includes(nq) || depUnis.has(u.name))));
+      : (!nq || nq.split(' ').every(w => norm(u.name + ' ' + u.governorate + ' ' + (u.city || '')).includes(w)) || depUnis.has(u.name))));
   const filtering = !!(nq || gov || spec || bg);
   if (filtering && !unis.length && !deps.length)
     return `<div class="missing">ما لقينا نتيجة مطابقة. جرّب كلمة أقصر، أو شيل أحد الفلاتر.</div>`;
