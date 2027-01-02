@@ -1915,15 +1915,20 @@
    "seats_private": null,
    "seats_note": null,
    "subjects": [
-    "البكتريا",
-    "الفيروسات",
-    "الفطريات",
-    "الطفيليات",
-    "المناعة",
-    "الأحياء الجزيئي",
-    "الكيمياء الحياتية والسريرية"
+    "علم المناعة",
+    "علم الطفيليات الطبية",
+    "علم البكتريا الطبية",
+    "علم الفايروسات والفطريات",
+    "الكيمياء الحياتية والسريرية",
+    "علم الأحياء الجزيئي"
    ],
-   "sources": [],
+   "sources": [
+    "Textbook of Microbiology and Immunology, Subhash Chandra Parija, 2nd edition",
+    "Paniker's Textbook of Medical Parasitology, Eighth Edition 2018, CK Jayaram Paniker",
+    "Bailey & Scott's Diagnostic Microbiology, Patricia Tille, 13th edition 2014, Elsevier",
+    "Textbook of Biochemistry, Jaypee Brothers, 7th edition 2013",
+    "Molecular Biology, 5th Edition, Robert Weaver"
+   ],
    "courses": [
     {
      "name": "الكورس الأول – تقنيات التحليلات المرضية",
@@ -1940,6 +1945,12 @@
    "status": "معتمدة",
    "source_pages": [
     49
+   ],
+   "attachments": [
+    {
+     "image_url": "images/kirkuk/ntu-kirkuk-pathological-subjects.jpg",
+     "title": "مواد ومصادر الامتحان التنافسي – التقنية الشمالية / كركوك – التحليلات المرضية"
+    }
    ]
   },
   {
@@ -2006,17 +2017,18 @@
    "seats_private": null,
    "seats_note": null,
    "subjects": [
-    "الطفيليات",
+    "الطفيليات (أوالي طفيلية + ديدان طفيلية)",
     "فسلجة الحيوان",
-    "الحشرات العامة",
-    "علم النبات (Botany)",
+    "حشرات عامة",
+    "النبات (البوتاني)",
     "علم الفطريات",
     "علم المناعة",
     "الأنسجة",
-    "البيئة والتلوث",
-    "الأحياء المجهرية العامة (البكتريا المرضية، فسلجة الأحياء المجهرية، الفيروسات، الفطريات)",
-    "البايولوجي الجزيئي (الوراثة الجزيئية)",
-    "الكيمياء الحياتية"
+    "بيئة وتلوث",
+    "أحياء مجهرية عامة (بكتريا مرضية، فسلجة أحياء مجهرية، فايروسات، فطريات)",
+    "بايولوجي جزيئي (الوراثة الجزيئية)",
+    "الكيمياء الحياتية",
+    "علم الوراثة"
    ],
    "sources": [],
    "courses": [
@@ -2036,6 +2048,12 @@
    "source_pages": [
     50,
     51
+   ],
+   "attachments": [
+    {
+     "image_url": "images/kirkuk/kirkuk-science-life-subjects.jpg",
+     "title": "مواد الامتحان التنافسي للماجستير – جامعة كركوك / كلية العلوم / علوم الحياة"
+    }
    ]
   },
   {
