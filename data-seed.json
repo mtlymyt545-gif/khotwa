@@ -1720,12 +1720,12 @@
    "seats_private": null,
    "seats_note": null,
    "subjects": [
-    "البكتريا",
-    "الفيروسات",
-    "الأحياء الجزيئي",
-    "المناعة",
-    "فسلجة الأحياء المجهرية",
-    "الأحياء المجهرية للأغذية"
+    "بايولوجي جزيئي (Molecular Biology)",
+    "بكتريا مرضية (Pathogenic bacteria)",
+    "فايروسات (Virology)",
+    "مناعة (Immunology)",
+    "فسلجة أحياء مجهرية (Microbial Physiology)",
+    "أحياء مجهرية الأغذية (Food microbiology)"
    ],
    "sources": [],
    "courses": [
@@ -1744,6 +1744,12 @@
    "status": "معتمدة",
    "source_pages": [
     44
+   ],
+   "attachments": [
+    {
+     "image_url": "images/baghdad/mustansiriyah-microbiology-subjects.jpg",
+     "title": "مواد الامتحان التنافسي 2026–2027 – المستنصرية / كلية العلوم / الأحياء المجهرية"
+    }
    ]
   },
   {
