@@ -548,9 +548,9 @@
    "seats_note": "القبول العام 5 مقاعد والقبول الخاص 5 مقاعد",
    "subjects": [],
    "sources": [
-    "Harper's Illustrated Biochemistry — by Robert K. Murray (26th edition)",
-    "Clinical Biochemistry and Metabolic Medicine — Martin A. Crook",
-    "Analytical Chemistry — by Skoog (9th edition)"
+    "Harper's Illustrated Biochemistry – Robert K. Murray (26th edition)",
+    "Clinical Biochemistry and Metabolic Medicine – Martin A. Crook",
+    "Analytical Chemistry – Skoog (9th edition)"
    ],
    "courses": [],
    "notes": "",
@@ -887,8 +887,22 @@
    "seats_general": null,
    "seats_private": null,
    "seats_note": null,
-   "subjects": [],
-   "sources": [],
+   "subjects": [
+    "التحليلات المرضية",
+    "الفسلجة الطبية",
+    "الوراثة الطبية",
+    "المناعة",
+    "الأحياء المجهرية",
+    "الطفيليات"
+   ],
+   "sources": [
+    "Tietz Fundamentals of Clinical Chemistry",
+    "Guyton's Medical Physiology",
+    "Medical Genetics 6th edition",
+    "Janeway's Immunobiology",
+    "Review of Medical Microbiology and Immunology",
+    "Chakraborty's Medical Parasitology"
+   ],
    "courses": [
     {
      "name": "الكورس الأول – الأحياء المجهرية والطفيليات والفسلجة",
@@ -1133,8 +1147,16 @@
    "seats_general": null,
    "seats_private": null,
    "seats_note": null,
-   "subjects": [],
-   "sources": [],
+   "subjects": [
+    "Clinical Biochemistry",
+    "Enzymes",
+    "General Chemistry",
+    "Hormones"
+   ],
+   "sources": [
+    "Clinical Biochemistry and Metabolic Medicine – Martin Andrew Crook",
+    "Textbook of Biochemistry for Medical Students – DM Vasudevan"
+   ],
    "courses": [
     {
      "name": "دورة الكيمياء مع د. حسين شيروزه",
