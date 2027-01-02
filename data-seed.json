@@ -385,15 +385,15 @@
    "university": "جامعة واسط",
    "college": "كلية الطب",
    "department": "الأحياء المجهرية",
-   "degree": null,
+   "degree": "ماجستير",
    "backgrounds": [
     "التقنيات الطبية – التحليلات المرضية",
     "علوم تحليلات مرضية",
     "علوم أحياء مجهرية",
     "بكالوريوس طب وطب أسنان وصيدلة وطب بيطري"
    ],
-   "seats_general": null,
-   "seats_private": null,
+   "seats_general": 5,
+   "seats_private": 5,
    "seats_note": null,
    "subjects": [
     "البكتريا",
@@ -403,7 +403,11 @@
     "المناعة",
     "الأحياء الجزيئي"
    ],
-   "sources": [],
+   "sources": [
+    "Jawetz Medical Microbiology",
+    "Lippincott Microbiology",
+    "Molecular Genetics of Bacteria"
+   ],
    "courses": [
     {
      "name": "الكورس الأول – الأحياء المجهرية",
@@ -420,6 +424,12 @@
    "status": "معتمدة",
    "source_pages": [
     8
+   ],
+   "attachments": [
+    {
+     "image_url": "images/wasit/wasit-medicine-microbiology-announcement.jpg",
+     "title": "إعلان جامعة واسط – كلية الطب: الماجستير في الأحياء المجهرية الطبية"
+    }
    ]
   },
   {
