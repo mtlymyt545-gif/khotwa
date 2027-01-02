@@ -2052,11 +2052,11 @@
    "seats_private": 4,
    "seats_note": "عدد المقاعد: القبول العام 4، القبول الخاص 4",
    "subjects": [
-    "البكتريا",
-    "الفيروسات",
-    "الفطريات",
-    "الطفيليات",
-    "المناعة"
+    "Bacteriology",
+    "Parasitology",
+    "Immunology",
+    "Virology",
+    "Mycology"
    ],
    "sources": [],
    "courses": [
@@ -2075,6 +2075,12 @@
    "status": "معتمدة",
    "source_pages": [
     52
+   ],
+   "attachments": [
+    {
+     "image_url": "images/qadisiyah/qadisiyah-medicine-microbiology.jpg",
+     "title": "التقديم للماجستير – كلية الطب / جامعة القادسية / فرع الأحياء المجهرية"
+    }
    ]
   },
   {
@@ -2096,8 +2102,7 @@
     "Lipids metabolism",
     "Proteins and nucleotide metabolism",
     "Carbohydrate metabolism",
-    "Hormones",
-    "Enzymes and vitamins",
+    "Hormones, enzymes and vitamins",
     "Principles and applications of clinical chemistry laboratory tests"
    ],
    "sources": [],
@@ -2112,6 +2117,12 @@
    "status": "معتمدة",
    "source_pages": [
     53
+   ],
+   "attachments": [
+    {
+     "image_url": "images/qadisiyah/qadisiyah-medicine-clinical-biochemistry.jpg",
+     "title": "التقديم للماجستير – كلية الطب / جامعة القادسية / الكيمياء الحياتية السريرية"
+    }
    ]
   },
   {
